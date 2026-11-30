@@ -1,33 +1,29 @@
 pipeline {
-    agent {
-        docker {
-            image 'maven:3.9.2-amazoncorretto-17-debian-bookworm'
-            args '-v /root/.m2:/root/.m2'
-        }
+    agent any
+
+    tools {
+        // À adapter selon l'identifiant configuré dans Jenkins (TP2-1)
+        maven 'Maven-3'
+        jdk 'JDK-17'
     }
-environment {
-        MAVEN_OPTS = "-Dmaven.repo.local=/tmp/.m2/repository"
-    }
+
     stages {
-        stage('Build') {
+        stage('Récupération du code') {
             steps {
-                sh 'mvn -B -DskipTests clean package'
-            }
-        }
-        stage('Test') {
-            steps {
-                sh 'mvn test'
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
+                checkout scm
             }
         }
 
-        stage('Deliver') {
+        stage('Build Maven') {
             steps {
-                sh './jenkins/scripts/deliver.sh'
+                // À ajuster si un profil, des tests ou des options spécifiques ont été validés au TP2-1
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Archivage de l\'artefact') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
             }
         }
     }
