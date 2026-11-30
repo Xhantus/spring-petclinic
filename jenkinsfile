@@ -11,11 +11,7 @@ pipeline {
     }
 
     stages {
-        stage('Récupération du code') {
-            steps {
-                checkout scm
-            }
-        }
+
 
         stage('Build') {
             steps {
