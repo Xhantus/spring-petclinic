@@ -12,7 +12,6 @@ pipeline {
                     -n -t /work/performance/test.jmx \
                     -l /work/performance/results.jtl
                     ...
-                '''
             }
         }
     }
