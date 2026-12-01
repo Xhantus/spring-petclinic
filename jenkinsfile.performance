@@ -10,7 +10,7 @@ pipeline {
                     --entrypoint jmeter \
                     dhanasekarsiva/jmeter:v5.6.3 \
                     -n -t /work/performance/test.jmx \
-                    -l /work/performance/results2.jtl
+                    -l /work/performance/results.jtl
                     '''
             }
         }
@@ -18,7 +18,7 @@ pipeline {
 
     post {
         always {
-            archiveArtifacts artifacts: 'performance/results-artifact.jtl',
+            archiveArtifacts artifacts: 'performance/results.jtl',
                              allowEmptyArchive: true
         }
     }
