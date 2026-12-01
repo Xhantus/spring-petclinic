@@ -12,6 +12,11 @@ pipeline {
 
     stages {
 
+        stage('Qualité du code') {
+            steps {
+                sh 'mvn -B checkstyle:check pmd:check spotbugs:check'
+            }
+        }
 
         stage('Build') {
             steps {
