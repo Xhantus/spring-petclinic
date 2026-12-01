@@ -10,7 +10,7 @@ pipeline {
                     --entrypoint jmeter \
                     dhanasekarsiva/jmeter:v5.6.3 \
                     -n -t /work/performance/test.jmx \
-                    -l /work/performance/results.jtl
+                    -l /work/performance/results2.jtl
                     '''
             }
         }
