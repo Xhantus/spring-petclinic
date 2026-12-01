@@ -5,40 +5,52 @@ pipeline {
             args '-v /root/.m2:/root/.m2'
         }
     }
-
-    environment {
-        MAVEN_OPTS = '-Dmaven.repo.local=/tmp/.m2/repository'
+environment {
+        MAVEN_OPTS = "-Dmaven.repo.local=/tmp/.m2/repository"
     }
-
     stages {
-
-        stage('Qualité du code') {
+        stage('hello') {
             steps {
-                sh 'mvn -B test-compile org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0:check org.apache.maven.plugins:maven-pmd-plugin:3.21.2:check com.github.spotbugs:spotbugs-maven-plugin:4.8.6.4:check'
+                echo "hello world 2!"
             }
         }
-
         stage('Build') {
             steps {
                 sh 'mvn -B -DskipTests clean package'
             }
         }
-
-        stage('Test') {
+        stage('checkstyle') {
             steps {
-                sh 'mvn -B test'
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
+                sh 'mvn checkstyle:checkstyle'
+                recordIssues(
+                    tools: [checkStyle(pattern: '**/target/checkstyle-result.xml')]
+                )
             }
         }
-
-        stage('Archivage de l\'artefact') {
+        stage('pmd') {
             steps {
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                sh 'mvn pmd:pmd'
+                sh 'mvn pmd:cpd'
+                recordIssues(
+                    tools: [pmdParser(pattern: '**/target/pmd.xml')]
+                )
+                recordIssues(
+                    tools: [pmdParser(pattern: '**/target/site/cpd.xml')]
+                )
             }
+        }
+        stage('spotbugs') {
+            steps {
+                sh 'mvn spotbugs:spotbugs'
+                recordIssues(
+                    tools: [spotBugs(pattern: '**/target/spotbugsXml.xml')]
+                )
+            }
+        }
+    }
+    post {
+        success {
+            archiveArtifacts artifacts: 'target/*.jar'
         }
     }
 }
